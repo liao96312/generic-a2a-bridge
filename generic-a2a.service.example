@@ -1,0 +1,32 @@
+[Unit]
+Description=Generic A2A Bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/a2a-bridge
+ExecStart=/usr/bin/python3 /opt/a2a-bridge/generic_a2a_bridge.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+# Recommended: keep real credentials in this private file.
+EnvironmentFile=-%h/.config/a2a-bridge/a2a-bridge.env
+Environment=A2A_CONFIG_PATH=%h/.config/a2a-bridge/config.json
+
+# Safe placeholder defaults. EnvironmentFile values override these.
+Environment=A2A_PORT=9001
+Environment=A2A_RUNTIME=openai
+Environment=LLM_PROVIDER=openai-compatible
+Environment=LLM_BASE_URL=https://example.invalid/v1
+Environment=LLM_MODEL=replace-with-model-id
+Environment=LLM_API_KEY=replace-with-private-key
+
+# Optional local Hermes-style runtime.
+# Environment=A2A_RUNTIME=hermes
+# Environment=AGENT_PROJECT_DIR=%h/hermes-agent
+# Environment=AGENT_CONFIG_PATH=%h/.hermes/config.yaml
+
+[Install]
+WantedBy=default.target
