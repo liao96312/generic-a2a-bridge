@@ -8,7 +8,7 @@
 
 一个干净、可复用的 A2A 桥接模板，用于把 Agent 暴露成 A2A 风格的 HTTP 服务。它可以调用 OpenAI-compatible `/chat/completions` 服务，也可以接本地 Hermes-style `AIAgent`，同时保留配置、鉴权、历史记录、健康检查和 systemd 部署能力。
 
-## 能力
+## 核心能力
 
 - 标准 A2A 入口：`POST /tasks/send`
 - 简单聊天入口：`POST /chat`
@@ -21,6 +21,18 @@
 - 按 `sender` 保存多会话历史
 - 可选 Bearer Token 鉴权
 - 支持配置文件和环境变量两种模式
+
+## 系统架构
+
+```mermaid
+flowchart LR
+  Client["A2A / Chat 客户端"] --> API["Bridge HTTP API"]
+  API --> Auth["可选 Bearer 鉴权"]
+  Auth --> Runtime{"运行时"}
+  Runtime --> OpenAI["OpenAI-compatible API"]
+  Runtime --> Hermes["本地 Hermes Agent"]
+  API --> History["按 sender 隔离的历史"]
+```
 
 ## 快速启动
 
@@ -122,3 +134,16 @@ systemctl --user status generic-a2a.service
 ```bash
 python -m py_compile generic_a2a_bridge.py
 ```
+
+## 目录结构
+
+```text
+generic_a2a_bridge.py            Bridge 服务与运行时适配
+a2a-bridge.config.example.json   JSON 配置示例
+a2a-bridge.env.example           环境变量示例
+generic-a2a.service.example      systemd 用户服务模板
+```
+
+## 当前状态
+
+这是一个可复用的单文件 Bridge 基线，适合本地运行或放在反向代理之后；公网暴露前应补齐生产级 TLS 和访问控制。

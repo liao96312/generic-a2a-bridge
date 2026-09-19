@@ -8,7 +8,7 @@
 
 A clean, reusable bridge template for exposing an agent through A2A-style HTTP endpoints. It can call an OpenAI-compatible `/chat/completions` service or a local Hermes-style `AIAgent`, while keeping config, auth, history, health checks, and systemd deployment simple.
 
-## Capabilities
+## Features
 
 - Standard A2A entry: `POST /tasks/send`
 - Simple chat entry: `POST /chat`
@@ -21,6 +21,18 @@ A clean, reusable bridge template for exposing an agent through A2A-style HTTP e
 - Multi-session history by `sender`
 - Optional Bearer Token auth
 - Config file and environment-variable modes
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Client["A2A / Chat Client"] --> API["Bridge HTTP API"]
+  API --> Auth["Optional Bearer Auth"]
+  Auth --> Runtime{"Runtime"}
+  Runtime --> OpenAI["OpenAI-compatible API"]
+  Runtime --> Hermes["Local Hermes Agent"]
+  API --> History["Per-sender History"]
+```
 
 ## Quick Start
 
@@ -122,3 +134,16 @@ systemctl --user status generic-a2a.service
 ```bash
 python -m py_compile generic_a2a_bridge.py
 ```
+
+## Repository Layout
+
+```text
+generic_a2a_bridge.py            Bridge server and runtime adapters
+a2a-bridge.config.example.json   Example JSON configuration
+a2a-bridge.env.example           Example environment configuration
+generic-a2a.service.example      systemd user-service template
+```
+
+## Status
+
+This is a reusable, single-file bridge baseline for local or reverse-proxied deployments. Add production TLS and access control before exposing it publicly.
